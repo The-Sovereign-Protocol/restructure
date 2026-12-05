@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { launchMarkets, settleExpired, statusSummary } from "@/lib/actions";
+import { claimFaucet } from "@/lib/pmamm";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -44,7 +45,6 @@ export async function GET(req) {
       return NextResponse.json(await statusSummary());
     }
     if (action === "faucet") {
-      const { claimFaucet } = await import("@/lib/pmamm");
       try {
         return NextResponse.json({ ok: true, faucet: await claimFaucet() });
       } catch (e) {
