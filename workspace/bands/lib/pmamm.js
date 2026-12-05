@@ -72,7 +72,8 @@ export function getBuilder() {
 
 export async function balances() {
   const { kp, connection } = getBuilder();
-  const sol = Number((await connection.getBalance(kp.publicKey)) / 1_000_000_000n);
+  // web3.js has returned both number and bigint here across versions — coerce.
+  const sol = Number(await connection.getBalance(kp.publicKey)) / 1e9;
   const ata = getAssociatedTokenAddressSync(USDC_MINT, kp.publicKey);
   let usdc = 0;
   try {

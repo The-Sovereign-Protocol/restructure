@@ -125,7 +125,8 @@ async function step(name, fn) {
 }
 
 async function solBalance(conn, pubkey) {
-  return Number((await conn.getBalance(pubkey)) / BigInt(LAMPORTS_PER_SOL));
+  // web3.js has returned both number and bigint here across versions — coerce.
+  return Number(await conn.getBalance(pubkey)) / LAMPORTS_PER_SOL;
 }
 async function usdcBalance(conn, owner) {
   const ata = getAssociatedTokenAddressSync(USDC_MINT, owner);
