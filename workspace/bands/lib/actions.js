@@ -12,6 +12,7 @@ import {
   marketState,
 } from "@/lib/pmamm";
 import {
+  atMoneyIndex,
   bandIndexFor,
   bandsAround,
   encodeGroupName,
@@ -64,7 +65,7 @@ export async function launchMarkets({
       detail: `$${reference.value.toFixed(2)} from ${reference.source}`,
     });
   }
-  const bands = bandsAround(reference.value).slice(0, legCount);
+  const bands = bandsAround(reference.value, legCount);
 
   const { client, kp } = getBuilder();
 
@@ -121,11 +122,14 @@ export async function launchMarkets({
   const legPdas = g.legMarketIds.map((id) => client.marketPda(id));
   steps.push({ name: "create group market", ok: true, groupId: g.groupId });
 
+  // Buy YES on the at-the-money band: the honest "no view" position. It also
+  // means a quiet market pays out, so the claim step is demonstrable.
+  const atm = atMoneyIndex(legCount);
   try {
-    const { sig, price } = await swapYes(legPdas[0]);
-    steps.push({ name: "swap on band leg 0", ok: true, signature: sig, price });
+    const { sig, price } = await swapYes(legPdas[atm]);
+    steps.push({ name: `swap on band ${atm} (at the money)`, ok: true, signature: sig, price });
   } catch (e) {
-    steps.push({ name: "swap on band leg 0", ok: false, detail: e.message.slice(0, 900) });
+    steps.push({ name: `swap on band ${atm} (at the money)`, ok: false, detail: e.message.slice(0, 900) });
   }
 
   // ---- verify ---------------------------------------------------------
@@ -206,7 +210,7 @@ export async function settleExpired({ limit = null } = {}) {
       });
       continue;
     }
-    const winner = bandIndexFor(price.value, ref);
+    const winner = bandIndexFor(price.value, ref, g.account.legCount);
     const legPdas = g.account.legs.slice(0, g.account.legCount);
     try {
       await client.flows.resolveGroup(

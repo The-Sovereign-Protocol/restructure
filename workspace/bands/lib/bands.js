@@ -3,27 +3,48 @@
 export const MAX_LEGS = 8; // pm-AMM allows 2..32; the demo caps at 8 for rent.
 
 /**
- * Four bands bracketing a reference price: below, below-mid, mid-above, above.
- * ±2% is wide enough that a short-dated market usually lands inside, narrow
- * enough that the four outcomes are genuinely distinct.
+ * Band edges for `count` equal-width bands spanning ref*0.98 .. ref*1.02.
+ * The first band is open-ended below, the last open-ended above.
  */
-export function bandsAround(ref) {
+export function bandEdges(ref, count = 4) {
   const lo = ref * 0.98;
-  const mid = ref;
   const hi = ref * 1.02;
-  return [
-    { label: `SOL < $${lo.toFixed(2)}`, low: null, high: lo },
-    { label: `$${lo.toFixed(2)} – $${mid.toFixed(2)}`, low: lo, high: mid },
-    { label: `$${mid.toFixed(2)} – $${hi.toFixed(2)}`, low: mid, high: hi },
-    { label: `SOL > $${hi.toFixed(2)}`, low: hi, high: null },
-  ];
+  const step = (hi - lo) / count;
+  const edges = [];
+  for (let i = 0; i < count; i++) {
+    const a = lo + step * i;
+    const b = lo + step * (i + 1);
+    edges.push({
+      label:
+        i === 0
+          ? `SOL < $${b.toFixed(2)}`
+          : i === count - 1
+            ? `SOL > $${a.toFixed(2)}`
+            : `$${a.toFixed(2)} - $${b.toFixed(2)}`,
+      low: i === 0 ? null : a,
+      high: i === count - 1 ? null : b,
+    });
+  }
+  return edges;
 }
 
-export function bandIndexFor(price, ref) {
-  if (price < ref * 0.98) return 0;
-  if (price < ref) return 1;
-  if (price < ref * 1.02) return 2;
-  return 3;
+/** The bands themselves. */
+export function bandsAround(ref, count = 4) {
+  return bandEdges(ref, count);
+}
+
+/** Index of the band containing `price`. */
+export function bandIndexFor(price, ref, count = 4) {
+  const lo = ref * 0.98;
+  const step = (ref * 1.02 - lo) / count;
+  if (price < lo) return 0;
+  const i = Math.floor((price - lo) / step);
+  return Math.min(count - 1, Math.max(0, i));
+}
+
+/** The band containing the reference price itself — the at-the-money band. */
+export function atMoneyIndex(count = 4) {
+  return Math.floor(count / 2);
 }
 
 /** pm-AMM market/group names are 1..64 bytes; the SDK slices to 60. */
@@ -31,12 +52,12 @@ export function readableLegName(band, i) {
   return `Band ${i + 1}: ${band.label}`.slice(0, 48);
 }
 
-/** On-chain name fields are fixed-size byte arrays, zero-padded. */
+/** On-chain name fields are fixed-size byte arrays, zero-padded UTF-8. */
 export function nameToString(name) {
   const bytes = Array.isArray(name) ? name : [];
   let end = bytes.length;
   while (end > 0 && bytes[end - 1] === 0) end--;
-  return String.fromCharCode(...bytes.slice(0, end));
+  return Buffer.from(bytes.slice(0, end)).toString("utf8");
 }
 
 /**
