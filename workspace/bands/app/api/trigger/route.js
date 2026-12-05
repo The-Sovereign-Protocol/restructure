@@ -35,7 +35,10 @@ export async function GET(req) {
       );
     }
     if (action === "settle") {
-      return NextResponse.json(await settleExpired());
+      const lim = Number(searchParams.get("limit"));
+      return NextResponse.json(
+        await settleExpired({ limit: Number.isFinite(lim) && lim > 0 ? Math.floor(lim) : null }),
+      );
     }
     if (action === "status") {
       return NextResponse.json(await statusSummary());

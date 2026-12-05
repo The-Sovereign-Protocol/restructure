@@ -166,7 +166,7 @@ export async function launchMarkets({
  * needed beyond the markets existing. Groups whose name carries no reference
  * are skipped rather than guessed at.
  */
-export async function settleExpired() {
+export async function settleExpired({ limit = null } = {}) {
   const started = new Date().toISOString();
   const { client, kp } = getBuilder();
   const me = kp.publicKey;
@@ -196,7 +196,7 @@ export async function settleExpired() {
   });
 
   const settledGroups = [];
-  for (const g of myGroups) {
+  for (const g of myGroups.slice(0, limit ?? myGroups.length)) {
     const ref = parseGroupName(g.account.name);
     if (ref == null) {
       steps.push({
@@ -232,7 +232,7 @@ export async function settleExpired() {
   }
 
   const settledMarkets = [];
-  for (const m of myStandalone) {
+  for (const m of myStandalone.slice(0, limit ?? myStandalone.length)) {
     try {
       const sig = await client.send.resolveMarket(m.publicKey, "yes");
       sigs.push(sig);
