@@ -1,0 +1,20 @@
+{
+  "name": "bands",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bands — multi-outcome (price-band) markets on pm-AMM, with Pyth settlement. Solana devnet.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.0.0",
+    "@pm-amm/sdk": "^0.2.0",
+    "@solana/spl-token": "^0.4.0",
+    "@solana/web3.js": "^1.98.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
