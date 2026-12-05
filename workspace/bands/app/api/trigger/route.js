@@ -32,6 +32,8 @@ export async function GET(req) {
         await launchMarkets({
           durationSecs: Math.max(301, Number(searchParams.get("duration_secs")) || 330),
           legCount: Math.min(8, Math.max(2, Number(searchParams.get("legs")) || 4)),
+          budgetPerLegUsdc: Math.max(1, Number(searchParams.get("budget_per_leg")) || 25),
+          depositUsdc: Math.max(1, Number(searchParams.get("deposit_usdc")) || 20),
         }),
       );
     }
@@ -45,13 +47,12 @@ export async function GET(req) {
       return NextResponse.json(await statusSummary());
     }
     if (action === "faucet") {
+      // Always 200: the point is to read the faucet's own error (rate limit,
+      // mint down) rather than to have the request fail opaquely.
       try {
         return NextResponse.json({ ok: true, faucet: await claimFaucet() });
       } catch (e) {
-        return NextResponse.json(
-          { ok: false, error: (e && e.message ? e.message : String(e)).slice(0, 300) },
-          { status: 502 },
-        );
+        return NextResponse.json({ ok: false, error: (e && e.message ? e.message : String(e)).slice(0, 300) });
       }
     }
     return NextResponse.json({ ok: false, error: `unknown action: ${action}` }, { status: 400 });

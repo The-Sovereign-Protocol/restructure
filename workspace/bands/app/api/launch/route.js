@@ -14,6 +14,7 @@ export async function POST(req) {
         durationSecs: Math.max(301, Number(body.durationSecs) || 330),
         legCount: Math.min(8, Math.max(2, Number(body.legCount) || 4)),
         budgetPerLegUsdc: Number(body.budgetPerLegUsdc) || 25,
+        depositUsdc: Number(body.depositUsdc) || 20,
       }),
     );
   } catch (e) {

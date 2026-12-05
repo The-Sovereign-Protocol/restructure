@@ -35,6 +35,7 @@ export async function launchMarkets({
   durationSecs = 330,
   legCount = 4,
   budgetPerLegUsdc = 25,
+  depositUsdc = 20,
 } = {}) {
   const started = new Date().toISOString();
   const steps = [];
@@ -94,7 +95,7 @@ export async function launchMarkets({
     name: `Bands binary ${new Date().toISOString().slice(0, 16)}`.slice(0, 64),
     durationSecs,
     initialPriceBps: 5000,
-    depositUsdc: 20,
+    depositUsdc,
   });
   const binaryPda = new PublicKey(b.marketPda);
   sigs.push(b.signature);
