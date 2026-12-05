@@ -224,8 +224,31 @@ export async function settleExpired({ limit = null } = {}) {
         detail: `ref $${ref.toFixed(2)} → $${price.value.toFixed(2)} = band ${winner}`,
       });
     } catch (e) {
-      steps.push({ name: `resolve group ${g.account.groupId}`, ok: false, detail: e.message.slice(0, 200) });
-      continue;
+      // A group left half-built (the launch was cut off mid-createGroup) cannot
+      // be resolved — `resolve_group` requires every leg attached. The sponsor
+      // ships `cancel_group_market` for exactly this: it marks the group
+      // resolved with no winner, and the cascade pays every attached leg's NO
+      // side. Use it rather than leaving the group dead.
+      const incomplete = /0x1788|GroupIncomplete/i.test(e.message);
+      if (incomplete) {
+        try {
+          await client.flows.resolveGroup(
+            { group: g.publicKey, legMarkets: legPdas, winningLeg: null },
+            (label) => steps.push({ name: `cancel: ${label}`, ok: true }),
+          );
+          steps.push({
+            name: `cancel group ${g.account.groupId}`,
+            ok: true,
+            detail: "incomplete (launch interrupted); cancelled so attached legs finalise",
+          });
+        } catch (e2) {
+          steps.push({ name: `cancel group ${g.account.groupId}`, ok: false, detail: e2.message.slice(0, 300) });
+          continue;
+        }
+      } else {
+        steps.push({ name: `resolve group ${g.account.groupId}`, ok: false, detail: e.message.slice(0, 300) });
+        continue;
+      }
     }
     try {
       const r = await client.flows.claimAllGroupWinnings({ legMarkets: legPdas });
