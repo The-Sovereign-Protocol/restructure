@@ -212,7 +212,12 @@ export async function settleExpired({ limit = null } = {}) {
       continue;
     }
     const winner = bandIndexFor(price.value, ref, g.account.legCount);
-    const legPdas = g.account.legs.slice(0, g.account.legCount);
+    // Unattached slots are Pubkey::default(); the SDK's cascade takes null for
+    // those. Passing the default pubkey sends a non-existent account and fails
+    // on a has_one constraint.
+    const legPdas = g.account.legs
+      .slice(0, g.account.legCount)
+      .map((pk) => (pk.equals(DEFAULT_PK) ? null : pk));
     try {
       await client.flows.resolveGroup(
         { group: g.publicKey, legMarkets: legPdas, winningLeg: winner },
