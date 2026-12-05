@@ -72,11 +72,20 @@ export async function launchMarkets({
     const m = await client.fetchMarket(pda);
     const st = marketState(m);
     const amountIn = 2 * MICRO; // 2 mUSDC, raw 6-dp
-    // SDK math is fee-unaware; pm-AMM charges 2% on the USDC leg.
+    // SDK math is fee-unaware. pm-AMM skims 2% off the USDC input and splits it
+    // 50/50 DAO/creator; when the swapper IS the creator (always true here) the
+    // creator share comes back to the same wallet, so a bound computed from the
+    // gross input is unattainable and the transfer fails with the token
+    // program's InsufficientBalance (0x1777). The sponsor's own e2e uses 0.
     const { output } = estimateSwapOutput(st.x, st.y, st.lEff, amountIn * 0.98, "yes");
-    const sig = await client.send.swap(pda, "usdcToYes", amountIn, Math.floor(output * 0.99));
+    const sig = await client.send.swap(pda, "usdcToYes", amountIn, 0);
     sigs.push(sig);
-    return { sig, price: st.price };
+    return {
+      sig,
+      price: st.price,
+      quoted: Math.floor(output),
+      reserves: { yes: st.x, no: st.y, lEff: st.lEff },
+    };
   }
 
   // ---- binary market ---------------------------------------------------
@@ -93,9 +102,9 @@ export async function launchMarkets({
   try {
     const { sig, price } = await swapYes(binaryPda);
     steps.push({ name: "swap on binary market", ok: true, signature: sig, price });
-  } catch (e) {
-    steps.push({ name: "swap on binary market", ok: false, detail: e.message.slice(0, 200) });
-  }
+    } catch (e) {
+      steps.push({ name: "swap on binary market", ok: false, detail: e.message.slice(0, 900) });
+    }
 
   // ---- N-band group ----------------------------------------------------
   const g = await client.flows.createGroup(
@@ -116,7 +125,7 @@ export async function launchMarkets({
     const { sig, price } = await swapYes(legPdas[0]);
     steps.push({ name: "swap on band leg 0", ok: true, signature: sig, price });
   } catch (e) {
-    steps.push({ name: "swap on band leg 0", ok: false, detail: e.message.slice(0, 200) });
+    steps.push({ name: "swap on band leg 0", ok: false, detail: e.message.slice(0, 900) });
   }
 
   // ---- verify ---------------------------------------------------------
