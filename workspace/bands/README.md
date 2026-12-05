@@ -16,7 +16,7 @@ feed. Runs on Solana devnet.
 | `POST /api/settle` | Resolves **every** market/group the builder created that is past expiry and unresolved. Picks the winning band from the current price, calls `resolveGroup` + cascades `resolveGroupLeg` on every leg, claims, then resolves + claims standalone binary markets. Stateless — no session needed. |
 | `GET /api/state` | Lists every market and group the builder is the authority of, with resolution state. Sessionless. |
 | `GET /api/config` | Public config + builder balances. |
-| `GET /api/trigger?token=…&action=launch\|settle\|status` | Token-gated GET entry point, so the demo can be driven from CI or a shell without a browser. |
+| `GET /api/trigger?token=…&action=launch\|settle\|status\|faucet` | Token-gated GET entry point, so the demo can be driven from CI or a shell without a browser. `launch` takes `duration_secs`, `legs`, `budget_per_leg`, `deposit_usdc`; `settle` takes `limit`. |
 | `/` | The demo UI. |
 
 ### Price sources
@@ -35,6 +35,9 @@ price.
 
 The judge flow is: open the URL → **Launch markets** → wait ~5½ minutes →
 **Settle**. Every transaction signature is shown with a Solscan link.
+
+**Devnet proof:** see [`PROOF.md`](PROOF.md) — the real transactions, market
+PDAs, transaction signatures and the on-chain state they produced.
 
 ## Why a band market and not a binary one
 
