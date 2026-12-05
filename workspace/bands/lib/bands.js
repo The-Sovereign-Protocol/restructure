@@ -1,8 +1,5 @@
 // Price-band maths for the "Bands" wedge: N bands over a reference price.
 
-export const SOL_USD_FEED =
-  "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d";
-
 export const MAX_LEGS = 8; // pm-AMM allows 2..32; the demo caps at 8 for rent.
 
 /**
@@ -29,31 +26,36 @@ export function bandIndexFor(price, ref) {
   return 3;
 }
 
-/** Read SOL/USD from Pyth Hermes. */
-export async function fetchSolUsd() {
-  const url = `https://hermes.pyth.network/v2/updates/price/latest?ids[]=${SOL_USD_FEED}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
-  if (!res.ok) throw new Error(`hermes ${res.status}`);
-  const body = await res.json();
-  const p = body && body.parsed && body.parsed[0];
-  if (!p || !p.price) throw new Error("no parsed Pyth price");
-  return {
-    value: Number(p.price.price) * Math.pow(10, Number(p.price.expo)),
-    expo: Number(p.price.expo),
-    conf: Number(p.price.conf),
-    publishTime: Number(p.publish_time),
-  };
+/** pm-AMM market/group names are 1..64 bytes; the SDK slices to 60. */
+export function readableLegName(band, i) {
+  return `Band ${i + 1}: ${band.label}`.slice(0, 48);
+}
+
+/** On-chain name fields are fixed-size byte arrays, zero-padded. */
+export function nameToString(name) {
+  const bytes = Array.isArray(name) ? name : [];
+  let end = bytes.length;
+  while (end > 0 && bytes[end - 1] === 0) end--;
+  return String.fromCharCode(...bytes.slice(0, end));
 }
 
 /**
- * Seed bps for a leg of an N-leg group. pm-AMM's `attach_leg_to_group` requires
- * each leg seeded at floor(10_000/N) within ±1 bp so the ladder starts coherent.
+ * The group name carries the reference price, so settlement can be stateless:
+ * anyone can find the group on-chain, read the reference, and resolve it
+ * without the creator's session. Format: `SOL bands ref=56.25 2026-12-05 14:20`.
  */
-export function legSeedBps(legCount) {
-  return Math.floor(10_000 / legCount);
+export function encodeGroupName(ref, at = new Date()) {
+  const stamp = at.toISOString().slice(0, 16).replace("T", " ");
+  return `SOL bands ref=${ref.toFixed(2)} ${stamp}`;
 }
 
-export function readableLegName(band, i) {
-  // pm-AMM market names are 1..64 bytes; the SDK slices to 60, keep it short.
-  return `Band ${i + 1}: ${band.label}`.slice(0, 48);
+export function parseGroupName(name) {
+  const s = typeof name === "string" ? name : nameToString(name);
+  const m = s.match(/ref=([0-9]+(?:\.[0-9]+)?)/);
+  return m ? Number(m[1]) : null;
+}
+
+/** Seed bps for a leg of an N-leg group (see attach_leg_to_group's ±1 bp rule). */
+export function legSeedBps(legCount) {
+  return Math.floor(10_000 / legCount);
 }

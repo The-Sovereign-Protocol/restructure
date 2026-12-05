@@ -1,25 +1,15 @@
-export const metadata = {
-  title: "Bands — pm-AMM price-band markets",
-  description:
-    "Multi-outcome (price-band) markets on pm-AMM with Pyth settlement. Solana devnet.",
-};
+import "./globals.css";
 
-export const viewport = { width: "device-width", initialScale: 1 };
+export const metadata = {
+  title: "Bands — price-band markets on Solana Devnet",
+  description:
+    "One SOL/USD reference price expressed as a binary market and an N-band AMM group, settled on-chain. Built on pm-AMM for the Solana Perps & Prediction Markets hackathon.",
+};
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          background: "#0a0e14",
-          color: "#e6edf3",
-          fontFamily:
-            'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-        }}
-      >
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,0 +1,85 @@
+:root {
+  --bg: #0a0c10;
+  --panel: #12161d;
+  --line: #232a35;
+  --text: #e6ebf2;
+  --muted: #8b97a7;
+  --accent: #9945ff;
+  --ok: #3ddc84;
+  --bad: #ff5c5c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 80px; }
+
+h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; }
+h2 { margin: 0 0 14px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.sub { margin: 8px 0 0; color: var(--muted); max-width: 62ch; }
+
+.top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; }
+
+.status { display: flex; gap: 22px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.status > div { display: flex; flex-direction: column; gap: 2px; }
+
+.k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+.row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.row > div { display: flex; flex-direction: column; gap: 6px; }
+
+select, button {
+  font: inherit;
+  border-radius: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  background: #1a2029;
+  color: var(--text);
+  cursor: pointer;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--accent); border-color: transparent; font-weight: 600; }
+button.ghost { background: transparent; color: var(--muted); }
+
+.session { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.session > div { display: flex; flex-direction: column; gap: 3px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+
+a { color: #b39dff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.price { font-size: 22px; font-weight: 600; margin-bottom: 10px; }
+.src { font-size: 13px; color: var(--muted); font-weight: 400; }
+.warn { color: var(--bad); font-size: 13px; }
+
+.bands { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.band { background: #171c25; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+
+.steps { list-style: none; margin: 14px 0 0; padding: 0; }
+.steps li { display: flex; gap: 12px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid #171c25; font-size: 13.5px; }
+.steps li:last-child { border-bottom: none; }
+.steps li.ok span:first-child::before { content: "✓ "; color: var(--ok); }
+.steps li.bad span:first-child::before { content: "✗ "; color: var(--bad); }
+.steps .d { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.muted { color: var(--muted); font-size: 13px; }
+.error { background: #2a1214; border: 1px solid #5a1f24; color: #ffb4b4; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 8px; border-bottom: 1px solid #171c25; }
+td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+.why { margin: 0 0 14px; padding-left: 20px; }
+.why li { margin-bottom: 10px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: #171c25; padding: 1px 5px; border-radius: 4px; }

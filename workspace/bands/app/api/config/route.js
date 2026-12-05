@@ -19,5 +19,7 @@ export async function GET() {
     usdcMint: USDC_MINT.toBase58(),
     rpc: RPC_URL,
     builder: bal,
+    // Only whether a token exists — never its value.
+    triggerConfigured: !!process.env.TRIGGER_TOKEN,
   });
 }
