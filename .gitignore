@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Never commit a wallet — the repo is public.
+workspace/devnet-proof/devnet-wallet.json
+workspace/**/devnet-wallet.json
+*.secret.json
+.env
+.env.local
+
+# Logs / scratch
+*.log
+.DS_Store

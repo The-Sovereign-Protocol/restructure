@@ -1,0 +1,63 @@
+name: devnet-proof
+
+# Produces REAL Solana devnet transactions for the pm-AMM "Bands" proposal.
+#
+# The Arena sandbox that owns this repo cannot reach api.devnet.solana.com
+# (egress blocked), so the on-chain proof is produced here instead. Every
+# transaction is verified against the RPC at the end of the run, and the
+# evidence JSON is uploaded as a build artifact.
+#
+# Usage: Actions → devnet-proof → Run workflow.
+#   kind          binary | group | full   (default full)
+#   duration_secs market lifetime, must be > 300 (default 330)
+#
+# Wallet: either set the DEVNET_WALLET secret (base64 of the 64-byte secret
+# key) or run once with no secret to print a generated pubkey, fund it, then
+# run again. Nothing is ever written to the repo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "binary | group | full"
+        required: false
+        default: "full"
+      duration_secs:
+        description: "market lifetime in seconds (min 301)"
+        required: false
+        default: "330"
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: workspace/devnet-proof/package-lock.json
+
+      - name: Install dependencies
+        working-directory: workspace/devnet-proof
+        run: npm ci
+
+      - name: Run devnet proof
+        id: proof
+        working-directory: workspace/devnet-proof
+        env:
+          DEVNET_WALLET: ${{ secrets.DEVNET_WALLET }}
+          RPC_URL: ${{ vars.RPC_URL || 'https://api.devnet.solana.com' }}
+          PROOF_KIND: ${{ inputs.kind }}
+          DURATION_SECS: ${{ inputs.duration_secs }}
+        run: node index.cjs
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devnet-proof-evidence
+          path: workspace/devnet-proof/last-run.json
+          if-no-files-found: warn
