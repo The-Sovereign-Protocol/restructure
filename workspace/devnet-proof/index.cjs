@@ -80,12 +80,21 @@ const nowS = () => Math.floor(Date.now() / 1000);
 
 // ---------------------------------------------------------------- wallet
 
+/** Accept base64 of the raw 64 bytes, base64 of a JSON array, or a JSON array. */
+function decodeSecret(text) {
+  const t = String(text).trim();
+  if (t.startsWith("[")) return new Uint8Array(JSON.parse(t));
+  const raw = Buffer.from(t, "base64");
+  if (raw.length === 64) return new Uint8Array(raw);
+  const asText = raw.toString("utf8");
+  if (asText.trim().startsWith("[")) return new Uint8Array(JSON.parse(asText));
+  throw new Error("DEVNET_WALLET is neither a 64-byte secret key nor a JSON array");
+}
+
 function loadWallet() {
   const fromEnv = process.env.DEVNET_WALLET;
   if (fromEnv) {
-    const text = fromEnv.trim();
-    const json = text.startsWith("[") ? text : Buffer.from(text, "base64").toString("utf8");
-    return { kp: Keypair.fromSecretKey(Uint8Array.from(JSON.parse(json))), source: "DEVNET_WALLET" };
+    return { kp: Keypair.fromSecretKey(decodeSecret(fromEnv)), source: "DEVNET_WALLET" };
   }
   if (fs.existsSync(WALLET_FILE)) {
     return {

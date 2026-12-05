@@ -33,7 +33,7 @@ alongside purely to prove the base primitives.
 
 | Var | Required | Notes |
 |---|---|---|
-| `BUILDER_WALLET` | **yes** | base64 (or JSON array) of a 64-byte devnet secret key. Server-only. This key is the market **authority** — it resolves markets. It holds no stakes. |
+| `BUILDER_WALLET` | **yes** | base64 of the raw 64-byte devnet secret key (a base64'd JSON array or a bare JSON array also work). Server-only. This key is the market **authority** — it resolves markets. It holds no stakes. |
 | `NEXT_PUBLIC_PROGRAM_ID` | no | default `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` |
 | `NEXT_PUBLIC_USDC_MINT` | no | default devnet mUSDC |
 | `NEXT_PUBLIC_RPC_URL` | no | default `https://api.devnet.solana.com` |

@@ -26,6 +26,22 @@ for (const [label, pk] of [
   }
 }
 
+/**
+ * Accept either the base64 of the raw 64-byte secret key, the base64 of a JSON
+ * array, or a bare JSON array. People reasonably mean both by "base64 key".
+ */
+function decodeSecret(text) {
+  const t = String(text).trim();
+  if (t.startsWith("[")) return new Uint8Array(JSON.parse(t));
+  const raw = Buffer.from(t, "base64");
+  if (raw.length === 64) return new Uint8Array(raw);
+  const asText = raw.toString("utf8");
+  if (asText.trim().startsWith("[")) return new Uint8Array(JSON.parse(asText));
+  throw new Error(
+    "BUILDER_WALLET is neither a 64-byte secret key nor a JSON array of bytes",
+  );
+}
+
 let cached = null;
 
 /**
@@ -41,9 +57,7 @@ export function getBuilder() {
       "BUILDER_WALLET is not configured. Set it to a base64 devnet keypair (see README).",
     );
   }
-  const text = secret.trim();
-  const json = text.startsWith("[") ? text : Buffer.from(text, "base64").toString("utf8");
-  const kp = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(json)));
+  const kp = Keypair.fromSecretKey(decodeSecret(secret));
   const connection = new Connection(RPC_URL, "confirmed");
   const provider = new anchor.AnchorProvider(connection, new anchor.Wallet(kp), {
     commitment: "confirmed",
