@@ -43,6 +43,17 @@ export async function GET(req) {
     if (action === "status") {
       return NextResponse.json(await statusSummary());
     }
+    if (action === "faucet") {
+      const { claimFaucet } = await import("@/lib/pmamm");
+      try {
+        return NextResponse.json({ ok: true, faucet: await claimFaucet() });
+      } catch (e) {
+        return NextResponse.json(
+          { ok: false, error: (e && e.message ? e.message : String(e)).slice(0, 300) },
+          { status: 502 },
+        );
+      }
+    }
     return NextResponse.json({ ok: false, error: `unknown action: ${action}` }, { status: 400 });
   } catch (e) {
     return NextResponse.json(
